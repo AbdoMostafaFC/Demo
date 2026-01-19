@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة الطفو والغرق</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .section-title.yellow {
+            background: #f1c40f;
+            color: #2c3e50;
+        }
+
+        .section-title.green {
+            background: #27ae60;
+        }
+
+        .section-title.orange {
+            background: #e67e22;
+        }
+
+        .section-title.purple {
+            background: #9b59b6;
+        }
+
+        .objective-text {
+            font-size: 1.1em;
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+
+        .prediction-section {
+            text-align: center;
+        }
+
+        .prediction-question {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .prediction-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .prediction-btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-btn.float {
+            background: #3498db;
+            color: white;
+        }
+
+        .prediction-btn.sink {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .prediction-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .prediction-btn.selected {
+            box-shadow: 0 0 0 4px #2c3e50;
+        }
+
+        .experiment-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .materials-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .material-btn {
+            padding: 15px 30px;
+            font-size: 1em;
+            border: 3px solid #bdc3c7;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .material-btn:hover {
+            border-color: #3498db;
+            background: #ebf5fb;
+        }
+
+        .material-btn.selected {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .material-btn.wood {
+            background: linear-gradient(145deg, #deb887, #8b4513);
+            color: white;
+        }
+
+        .material-btn.iron {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .material-btn.plastic {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .water-tank {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(180deg, transparent 0%, transparent 30%, #3498db 30%, #2980b9 100%);
+            border: 5px solid #2c3e50;
+            border-radius: 10px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .water-surface {
+            position: absolute;
+            top: 30%;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .object {
+            width: 60px;
+            height: 60px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 5%;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transition: top 2s ease-in-out;
+            opacity: 0;
+        }
+
+        .object.wood {
+            background: linear-gradient(145deg, #deb887, #8b4513);
+        }
+
+        .object.iron {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+        }
+
+        .object.plastic {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+
+        .object.show {
+            opacity: 1;
+        }
+
+        .object.floating {
+            top: 25%;
+        }
+
+        .object.sinking {
+            top: 70%;
+        }
+
+        .start-btn {
+            padding: 15px 50px;
+            font-size: 1.2em;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .start-btn:hover {
+            background: #219a52;
+            transform: scale(1.05);
+        }
+
+        .start-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        .result-box.correct {
+            background: #d5f4e6;
+            border: 3px solid #27ae60;
+        }
+
+        .result-box.incorrect {
+            background: #fadbd8;
+            border: 3px solid #e74c3c;
+        }
+
+        .result-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .result-explanation {
+            font-size: 1em;
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+
+        .explanation-section {
+            display: none;
+        }
+
+        .explanation-content {
+            background: #fef9e7;
+            border: 2px solid #f1c40f;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .explanation-title {
+            font-size: 1.2em;
+            color: #d68910;
+            margin-bottom: 10px;
+        }
+
+        .explanation-text {
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+
+        .try-again-section {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .try-again-btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .try-again-btn:hover {
+            background: #8e44ad;
+            transform: scale(1.05);
+        }
+
+        .results-summary {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .summary-table th, .summary-table td {
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #bdc3c7;
+        }
+
+        .summary-table th {
+            background: #3498db;
+            color: white;
+        }
+
+        .summary-table td {
+            background: white;
+        }
+
+        .float-badge {
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .sink-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .bubbles {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bubble {
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            position: absolute;
+            animation: rise 2s infinite;
+        }
+
+        .bubble:nth-child(1) { left: 0; animation-delay: 0s; }
+        .bubble:nth-child(2) { left: 20px; animation-delay: 0.5s; }
+        .bubble:nth-child(3) { left: -20px; animation-delay: 1s; }
+
+        @keyframes rise {
+            0% {
+                bottom: 0;
+                opacity: 1;
+            }
+            100% {
+                bottom: 150px;
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .density-info {
+            background: #ebf5fb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .density-info h4 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .density-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .density-info li {
+            padding: 5px 0;
+            border-bottom: 1px dashed #bdc3c7;
+        }
+
+        .density-info li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .water-tank {
+                width: 250px;
+                height: 200px;
+            }
+            
+            .materials-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌊 تجربة الطفو والغرق</h1>
+            <p>المفهوم: الكثافة</p>
+        </div>
+
+        <!-- 1. هدف التجربة -->
+        <div class="section">
+            <span class="section-title">1️⃣ هدف التجربة</span>
+            <p class="objective-text">
+                <strong>هدف التجربة:</strong> نعرف أي المواد يطفو على الماء وأيها يغرق.
+            </p>
+            <div class="density-info">
+                <h4>📚 المبدأ الصحيح:</h4>
+                <p>الجسم يطفو على السائل إذا كانت كثافته أقل من كثافة السائل، ويغرق إذا كانت كثافته أكبر من كثافة السائل.</p>
+                <ul>
+                    <li>🌊 كثافة الماء = 1 جم/سم³</li>
+                    <li>🪵 كثافة الخشب ≈ 0.6 جم/سم³ (أقل من الماء - يطفو)</li>
+                    <li>🔴 كثافة البلاستيك ≈ 0.9 جم/سم³ (أقل من الماء - يطفو)</li>
+                    <li>🔩 كثافة الحديد ≈ 7.8 جم/سم³ (أكبر من الماء - يغرق)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. التوقع -->
+        <div class="section prediction-section" id="predictionSection">
+            <span class="section-title yellow">2️⃣ التوقع (قبل ما نعمل أي حاجة)</span>
+            <p class="prediction-question" id="predictionQuestion">سؤال: تتوقع هيحصل إيه لو حطينا <span id="materialNamePrediction">___</span> في المية؟</p>
+            <div class="prediction-buttons">
+                <button class="prediction-btn float" onclick="selectPrediction('float')">🔵 هتطفو</button>
+                <button class="prediction-btn sink" onclick="selectPrediction('sink')">🔴 هتغرق</button>
+            </div>
+            <p id="predictionResult" style="margin-top: 15px; font-size: 1.1em; color: #27ae60;"></p>
+        </div>
+
+        <!-- 3. التجربة -->
+        <div class="section">
+            <span class="section-title green">3️⃣ نروح نجرب (التفاعل)</span>
+            <div class="experiment-area">
+                <p style="margin-bottom: 15px; font-size: 1.1em;">اختيارات للمواد:</p>
+                <div class="materials-container">
+                    <button class="material-btn wood" onclick="selectMaterial('wood')">🪵 خشب</button>
+                    <button class="material-btn iron" onclick="selectMaterial('iron')">🔩 حديد</button>
+                    <button class="material-btn plastic" onclick="selectMaterial('plastic')">🔴 بلاستيك</button>
+                </div>
+                
+                <p style="margin: 15px 0;">اختار مادة وحطها في المية واضغط زر: <strong style="background: #27ae60; color: white; padding: 5px 15px; border-radius: 5px;">ابدأ التجربة</strong></p>
+                
+                <div class="water-tank" id="waterTank">
+                    <div class="water-surface"></div>
+                    <div class="object" id="experimentObject"></div>
+                    <div class="bubbles">
+                        <div class="bubble"></div>
+                        <div class="bubble"></div>
+                        <div class="bubble"></div>
+                    </div>
+                </div>
+                
+                <button class="start-btn" id="startBtn" onclick="startExperiment()" disabled>🚀 ابدأ التجربة</button>
+            </div>
+        </div>
+
+        <!-- 4. النتيجة -->
+        <div class="section result-section" id="resultSection">
+            <span class="section-title orange">4️⃣ النتيجة (بعد ما نضغط ابدأ التجربة)</span>
+            <div class="result-box" id="resultBox">
+                <div class="result-icon" id="resultIcon"></div>
+                <div class="result-text" id="resultText"></div>
+                <div class="result-explanation" id="resultExplanation"></div>
+            </div>
+        </div>
+
+        <!-- 5. التفسير -->
+        <div class="section explanation-section" id="explanationSection">
+            <span class="section-title purple">5️⃣ التفسير (ليه حصل كده؟)</span>
+            <div class="explanation-content">
+                <h4 class="explanation-title">📖 السبب:</h4>
+                <p class="explanation-text" id="explanationText"></p>
+            </div>
+        </div>
+
+        <!-- 6. جرب تاني -->
+        <div class="try-again-section" id="tryAgainSection">
+            <span class="section-title" style="background: #1abc9c;">6️⃣ جرب تاني</span>
+            <p style="margin: 15px 0;">يلا نجرب مادة تانية!</p>
+            <button class="try-again-btn" onclick="resetExperiment()">🔄 جرب مادة تانية</button>
+        </div>
+
+        <!-- ملخص النتائج -->
+        <div class="section results-summary" id="resultsSummary">
+            <span class="section-title" style="background: #2c3e50;">📊 ملخص النتائج</span>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>النتيجة</th>
+                        <th>الكثافة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🪵 خشب</td>
+                        <td><span class="float-badge">يطفو ✓</span></td>
+                        <td>≈ 0.6 جم/سم³</td>
+                    </tr>
+                    <tr>
+                        <td>🔴 بلاستيك</td>
+                        <td><span class="float-badge">يطفو ✓</span></td>
+                        <td>≈ 0.9 جم/سم³</td>
+                    </tr>
+                    <tr>
+                        <td>🔩 حديد</td>
+                        <td><span class="sink-badge">يغرق ✗</span></td>
+                        <td>≈ 7.8 جم/سم³</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المواد
+        const materials = {
+            wood: {
+                name: 'الخشب',
+                nameAr: 'خشب',
+                density: 0.6,
+                floats: true,
+                icon: '🪵',
+                explanation: 'الخشب خفيف وكثافته (≈ 0.6 جم/سم³) أقل من كثافة الماء (1 جم/سم³)، علشان كده بيطفو على سطح الماء.'
+            },
+            iron: {
+                name: 'الحديد',
+                nameAr: 'حديد',
+                density: 7.8,
+                floats: false,
+                icon: '🔩',
+                explanation: 'الحديد تقيل وكثافته (≈ 7.8 جم/سم³) أكبر بكتير من كثافة الماء (1 جم/سم³)، علشان كده بيغرق في قاع الماء.'
+            },
+            plastic: {
+                name: 'البلاستيك',
+                nameAr: 'بلاستيك',
+                density: 0.9,
+                floats: true,
+                icon: '🔴',
+                explanation: 'البلاستيك كثافته (≈ 0.9 جم/سم³) أقل من كثافة الماء (1 جم/سم³)، علشان كده بيطفو على سطح الماء.'
+            }
+        };
+
+        let selectedMaterial = null;
+        let userPrediction = null;
+        let experimentsDone = [];
+
+        // اختيار المادة
+        function selectMaterial(material) {
+            selectedMaterial = material;
+            
+            // تحديث الأزرار
+            document.querySelectorAll('.material-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // تحديث سؤال التوقع
+            document.getElementById('materialNamePrediction').textContent = materials[material].name;
+            
+            // إعادة تعيين التوقع
+            userPrediction = null;
+            document.querySelectorAll('.prediction-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('predictionResult').textContent = '';
+            
+            // تعطيل زر البدء حتى يتم التوقع
+            document.getElementById('startBtn').disabled = true;
+            
+            // إخفاء النتائج السابقة
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('explanationSection').style.display = 'none';
+            document.getElementById('tryAgainSection').style.display = 'none';
+            
+            // إعادة تعيين الكائن
+            const obj = document.getElementById('experimentObject');
+            obj.classList.remove('show', 'floating', 'sinking');
+            obj.style.top = '5%';
+        }
+
+        // اختيار التوقع
+        function selectPrediction(prediction) {
+            if (!selectedMaterial) {
+                alert('من فضلك اختار مادة الأول!');
+                return;
+            }
+            
+            userPrediction = prediction;
+            
+            // تحديث الأزرار
+            document.querySelectorAll('.prediction-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // إظهار التوقع
+            const predictionText = prediction === 'float' ? 'هتطفو' : 'هتغرق';
+            document.getElementById('predictionResult').textContent = `توقعك: ${materials[selectedMaterial].name} ${predictionText}`;
+            
+            // تفعيل زر البدء
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        // بدء التجربة
+        function startExperiment() {
+            if (!selectedMaterial || !userPrediction) {
+                alert('من فضلك اختار مادة وحدد توقعك الأول!');
+                return;
+            }
+            
+            const material = materials[selectedMaterial];
+            const obj = document.getElementById('experimentObject');
+            
+            // إعداد الكائن
+            obj.className = 'object ' + selectedMaterial;
+            obj.textContent = material.icon;
+            obj.classList.add('show');
+            
+            // تعطيل زر البدء
+            document.getElementById('startBtn').disabled = true;
+            
+            // تأخير قبل الحركة
+            setTimeout(() => {
+                if (material.floats) {
+                    obj.classList.add('floating');
+                } else {
+                    obj.classList.add('sinking');
+                }
+                
+                // إظهار النتيجة بعد انتهاء الحركة
+                setTimeout(() => {
+                    showResult();
+                }, 2000);
+            }, 500);
+        }
+
+        // إظهار النتيجة
+        function showResult() {
+            const material = materials[selectedMaterial];
+            const resultSection = document.getElementById('resultSection');
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const resultExplanation = document.getElementById('resultExplanation');
+            
+            // تحديد إذا كان التوقع صحيح
+            const isCorrect = (userPrediction === 'float' && material.floats) || 
+                             (userPrediction === 'sink' && !material.floats);
+            
+            // تحديث النتيجة
+            if (material.floats) {
+                resultText.textContent = `${material.name} طفت على سطح الماء!`;
+            } else {
+                resultText.textContent = `${material.name} غرقت في قاع الماء!`;
+            }
+            
+            if (isCorrect) {
+                resultBox.className = 'result-box correct';
+                resultIcon.textContent = '✅';
+                resultExplanation.textContent = 'برافو! توقعك كان صحيح!';
+            } else {
+                resultBox.className = 'result-box incorrect';
+                resultIcon.textContent = '❌';
+                const expected = material.floats ? 'هتطفو' : 'هتغرق';
+                resultExplanation.textContent = `توقعك كان غلط. ${material.name} ${material.floats ? 'طفت' : 'غرقت'} لأنه اختارت "${expected}"`;
+            }
+            
+            resultSection.style.display = 'block';
+            
+            // إظهار التفسير
+            showExplanation();
+            
+            // تسجيل التجربة
+            if (!experimentsDone.includes(selectedMaterial)) {
+                experimentsDone.push(selectedMaterial);
+            }
+            
+            // إظهار قسم المحاولة مرة أخرى
+            document.getElementById('tryAgainSection').style.display = 'block';
+            
+            // إظهار الملخص إذا جربنا كل المواد
+            if (experimentsDone.length === 3) {
+                document.getElementById('resultsSummary').style.display = 'block';
+            }
+            
+            // التمرير للأسفل لرؤية النتائج
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // إظهار التفسير
+        function showExplanation() {
+            const material = materials[selectedMaterial];
+            const explanationSection = document.getElementById('explanationSection');
+            const explanationText = document.getElementById('explanationText');
+            
+            explanationText.textContent = material.explanation;
+            explanationSection.style.display = 'block';
+        }
+
+        // إعادة التجربة
+        function resetExperiment() {
+            selectedMaterial = null;
+            userPrediction = null;
+            
+            // إعادة تعيين الأزرار
+            document.querySelectorAll('.material-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelectorAll('.prediction-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // إعادة تعيين النصوص
+            document.getElementById('materialNamePrediction').textContent = '___';
+            document.getElementById('predictionResult').textContent = '';
+            
+            // إعادة تعيين الكائن
+            const obj = document.getElementById('experimentObject');
+            obj.classList.remove('show', 'floating', 'sinking');
+            obj.style.top = '5%';
+            
+            // تعطيل زر البدء
+            document.getElementById('startBtn').disabled = true;
+            
+            // إخفاء الأقسام
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('explanationSection').style.display = 'none';
+            document.getElementById('tryAgainSection').style.display = 'none';
+            
+            // التمرير للأعلى
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
